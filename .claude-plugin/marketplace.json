@@ -4,5 +4,26 @@
   "owner": {
     "name": "patricktree"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "example-guidelines-coffee",
+      "description": "Invented example skill about coffee, only for trying out releases.",
+      "version": "1.0.0",
+      "source": "./skills/tooling",
+      "strict": false,
+      "skills": [
+        "./example-guidelines-coffee"
+      ]
+    },
+    {
+      "name": "example-guidelines-tea",
+      "description": "Invented example skill about tea, only for trying out releases.",
+      "version": "1.0.0",
+      "source": "./skills/tooling",
+      "strict": false,
+      "skills": [
+        "./example-guidelines-tea"
+      ]
+    }
+  ]
 }
