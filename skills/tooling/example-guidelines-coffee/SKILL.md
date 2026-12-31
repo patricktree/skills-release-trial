@@ -2,7 +2,7 @@
 name: example-guidelines-coffee
 description: "Invented example skill about coffee, only for trying out releases."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Example guidelines for coffee
@@ -131,4 +131,4 @@ A difference is an improvement if **its reason would also hold in other reposito
 
 ### `coffee-temperature`: Mind the temperature
 
-**Do:** use water that is not boiling, because this is an example.
+**Do:** use water that is not boiling, because this is an example. Filter it afterwards.

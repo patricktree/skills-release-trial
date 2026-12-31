@@ -8,7 +8,7 @@
     {
       "name": "example-guidelines-coffee",
       "description": "Invented example skill about coffee, only for trying out releases.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./skills/tooling",
       "strict": false,
       "skills": [
