@@ -5,6 +5,7 @@
   "scripts": {
     "generate": "node scripts/generate.ts",
     "check": "node scripts/check.ts",
+    "check-installation": "node scripts/check-installation.ts",
     "build-releases": "node scripts/build-releases.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc"
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "skills": "1.13.1",
     "typescript": "7.1.2"
   }
 }
