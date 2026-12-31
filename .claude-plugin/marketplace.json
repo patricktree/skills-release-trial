@@ -1,0 +1,8 @@
+{
+  "name": "patricktree",
+  "description": "Agent skills with opinionated defaults for setting up and maintaining TypeScript projects",
+  "owner": {
+    "name": "patricktree"
+  },
+  "plugins": []
+}
