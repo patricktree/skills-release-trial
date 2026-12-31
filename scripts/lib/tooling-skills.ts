@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+import { readChangelog, type ChangelogEntry } from "./changelog.ts";
 import type { Problem } from "./problem.ts";
 
 export const toolingSkillsFolder = "skills/tooling";
@@ -11,8 +12,12 @@ export type ToolingSkill = {
   /** Path of `SKILL.md`, relative to the root of the repository. */
   file: string;
   text: string;
+  /** The fields that could be read, for checks that need only one of them. */
+  fields: Partial<Frontmatter>;
   /** Missing if it cannot be used; the reason is among the problems. */
   frontmatter: Frontmatter | undefined;
+  /** The entries of `CHANGELOG.md`, newest first. Missing if there is no such file. */
+  changelog: ChangelogEntry[] | undefined;
 };
 
 export type Frontmatter = { name: string; description: string; version: string };
@@ -27,11 +32,22 @@ export function readToolingSkills(root: string): { skills: ToolingSkill[]; probl
       continue;
     }
     const text = fs.readFileSync(path.join(root, file), "utf8");
-    const { frontmatter, reasons } = readFrontmatter(text);
+    const { fields, reasons } = readFrontmatter(text);
     problems.push(...reasons.map((reason) => ({ subject: folder, reason })));
-    skills.push({ folder, file, text, frontmatter });
+    skills.push({
+      folder,
+      file,
+      text,
+      fields,
+      frontmatter: isComplete(fields) ? fields : undefined,
+      changelog: readChangelogFile(path.join(root, toolingSkillsFolder, folder, "CHANGELOG.md")),
+    });
   }
   return { skills, problems };
+}
+
+function readChangelogFile(file: string): ChangelogEntry[] | undefined {
+  return fs.existsSync(file) ? readChangelog(fs.readFileSync(file, "utf8")) : undefined;
 }
 
 function folders(parent: string): string[] {
@@ -45,11 +61,15 @@ function folders(parent: string): string[] {
     .sort();
 }
 
+function isComplete(fields: Partial<Frontmatter>): fields is Frontmatter {
+  return fields.name !== undefined && fields.description !== undefined && fields.version !== undefined;
+}
+
 /** Reads only what `generate` needs from the frontmatter. */
-function readFrontmatter(text: string): { frontmatter: Frontmatter | undefined; reasons: string[] } {
+function readFrontmatter(text: string): { fields: Partial<Frontmatter>; reasons: string[] } {
   const yaml = /^---\r?\n(.*?)\r?\n---\r?\n/s.exec(text)?.[1];
   if (yaml === undefined) {
-    return { frontmatter: undefined, reasons: ["SKILL.md does not start with a frontmatter"] };
+    return { fields: {}, reasons: ["SKILL.md does not start with a frontmatter"] };
   }
 
   let parsed;
@@ -57,14 +77,20 @@ function readFrontmatter(text: string): { frontmatter: Frontmatter | undefined; 
     parsed = parse(yaml);
   } catch (error) {
     const [summary] = String(error).split("\n");
-    return { frontmatter: undefined, reasons: [`the frontmatter cannot be parsed: ${summary}`] };
+    return { fields: {}, reasons: [`the frontmatter cannot be parsed: ${summary}`] };
   }
 
-  const name = parsed?.name;
-  const description = parsed?.description;
-  const version = parsed?.metadata?.version;
-  const reasons = Object.entries({ name, description, "metadata.version": version })
-    .filter(([, value]) => typeof value !== "string" || value === "")
-    .map(([field]) => `\`${field}\` in the frontmatter is missing or not a string`);
-  return { frontmatter: reasons.length === 0 ? { name, description, version } : undefined, reasons };
+  const fields: Partial<Frontmatter> = {};
+  const reasons: string[] = [];
+  const values = { name: parsed?.name, description: parsed?.description, version: parsed?.metadata?.version };
+  for (const field of ["name", "description", "version"] as const) {
+    const value: unknown = values[field];
+    if (typeof value === "string" && value !== "") {
+      fields[field] = value;
+    } else {
+      const label = field === "version" ? "metadata.version" : field;
+      reasons.push(`\`${label}\` in the frontmatter is missing or not a string`);
+    }
+  }
+  return { fields, reasons };
 }
